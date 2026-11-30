@@ -84,6 +84,7 @@
     .ic-padma    { background: #fce7f3; }
     .ic-bank     { background: #ede9fe; }
     .ic-aussruta { background: #fef3c7; }
+    .ic-padmafdr { background: #fdf2f8; }
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 12px 16px 32px; }
     table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,.08); font-size: 21px; min-width: 480px; }
     .row-title td { background: var(--blue-dark); color: white; text-align: center; font-size: 15px; font-weight: 700; padding: 12px; letter-spacing: .04em; }
@@ -165,6 +166,14 @@
       </div>
       <div class="home-btn-arrow">›</div>
     </div>
+    <div class="home-btn" onclick="showSection('padmafdr')">
+      <div class="home-btn-icon ic-padmafdr">🌺</div>
+      <div class="home-btn-text">
+        <div class="home-btn-title">Padma Bank FDR's</div>
+        <div class="home-btn-desc">Newly created FDR's in Padma Bank</div>
+      </div>
+      <div class="home-btn-arrow">›</div>
+    </div>
     <div class="home-btn" onclick="showSection('bank')">
       <div class="home-btn-icon ic-bank">🏛️</div>
       <div class="home-btn-text">
@@ -190,6 +199,7 @@
 <div id="screen-padma"    class="hidden"><div class="state-box"><div class="spinner"></div>Loading…</div></div>
 <div id="screen-bank"     class="hidden"><div class="state-box"><div class="spinner"></div>Loading…</div></div>
 <div id="screen-aussruta" class="hidden"><div class="state-box"><div class="spinner"></div>Loading…</div></div>
+<div id="screen-padmafdr" class="hidden"><div class="state-box"><div class="spinner"></div>Loading…</div></div>
 
 <script>
 const SHEET_ID = "1yO68AOIsJoX-ffWX7d4XqBTNODaw_mQZNtAYdBu662c";
@@ -201,6 +211,7 @@ const TABS = {
   padma:    "APP_DPS",
   bank:     "APP_DPS",
   aussruta: "APP_DPS",
+  padmafdr: "APP_DPS",
 };
 
 const RANGES = {
@@ -210,6 +221,7 @@ const RANGES = {
   padma:    "I23:K28",
   bank:     "A38:D43",
   aussruta: "G38:H150",
+  padmafdr: "L1:U11",
 };
 
 const REFRESH_MS = 300_000;
@@ -363,6 +375,31 @@ function renderPadma(rows) {
   document.getElementById("screen-padma").appendChild(wrap);
 }
 
+// ══ PADMA FDR render ══════════════════════════════
+function renderPadmaFdr(rows) {
+  saveCache("cache_padmafdr", rows);
+  const screen = document.getElementById("screen-padmafdr");
+  if (!rows || rows.length < 1) { screen.innerHTML="<div class='state-box'>No data.</div>"; return; }
+  const wrap = document.createElement("div"); wrap.className="table-wrap";
+  const tbl  = document.createElement("table");
+  const headerRow = rows[0]; const colCount = headerRow.length;
+  tbl.innerHTML = `<thead><tr class="row-title"><td colspan="${colCount}">PADMA BANK FDR'S</td></tr><tr>${headerRow.map(h=>`<th>${h||""}</th>`).join("")}</tr></thead><tbody></tbody>`;
+  const tbody = tbl.querySelector("tbody");
+  for (const r of rows.slice(1)) {
+    if (r.every(c=>!c)) continue;
+    const tr = document.createElement("tr"); tr.className="data-row";
+    for (let i=0; i<colCount; i++) {
+      const td = document.createElement("td"); let val = r[i]||"";
+      if (val && isDateSerial(val)) { td.className="plain"; td.textContent=serialToDate(val); }
+      else { td.textContent=val||"—"; }
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  wrap.appendChild(tbl);
+  screen.innerHTML=""; screen.appendChild(wrap);
+}
+
 // ══ AUSSRUTA render ═══════════════════════════════
 function renderAussruta(rows) {
   saveCache("cache_aussruta", rows);
@@ -448,8 +485,9 @@ const SECTION_META = {
   padma:    { title:"🌸 Padma Bank Tenure" },
   bank:     { title:"🏛️ Bank Accounts" },
   aussruta: { title:"✈️ AUSSRUTA — Study Abroad" },
+  padmafdr: { title:"🌺 Padma Bank FDR's" },
 };
-const ALL_SECTIONS = ["fdr","kafco","dps","padma","bank","aussruta"];
+const ALL_SECTIONS = ["fdr","kafco","dps","padma","bank","aussruta","padmafdr"];
 let currentSection = null;
 
 function showHome() {
@@ -490,6 +528,7 @@ async function loadSection(name) {
     else if (name==="dps")      renderDPS(rows);
     else if (name==="padma")    renderPadma(rows);
     else if (name==="aussruta") renderAussruta(rows);
+    else if (name==="padmafdr") renderPadmaFdr(rows);
     else if (name==="kafco") {
       const el=document.getElementById("screen-kafco"); el.innerHTML="";
       const b=buildTable(rows,"BIG FUNDS RECEIVED FROM KAFCO",new Set(),"kafco");
@@ -512,6 +551,7 @@ async function loadSection(name) {
       else if (name==="dps")      renderDPS(rows);
       else if (name==="padma")    renderPadma(rows);
       else if (name==="aussruta") renderAussruta(rows);
+      else if (name==="padmafdr") renderPadmaFdr(rows);
       else if (name==="kafco") { const el=document.getElementById("screen-kafco"); el.innerHTML=""; const b=buildTable(rows,"BIG FUNDS RECEIVED FROM KAFCO",new Set(),"kafco"); typeof b==="string"?el.innerHTML=b:el.appendChild(b); }
       else if (name==="bank")  { const el=document.getElementById("screen-bank");  el.innerHTML=""; const b=buildTable(rows,"BANK ACCOUNTS — GEETASREE HALDER",new Set([3]),"bank",["Bank Name","Name","Account No","Branch","Status"]); typeof b==="string"?el.innerHTML=b:el.appendChild(b); }
       document.getElementById("last-sync").textContent = "Offline — showing last saved data";
