@@ -1,4 +1,4 @@
-const CACHE_NAME = "savings-v6";
+const CACHE_NAME = "savings-v7";
 
 // On install — cache the app shell
 self.addEventListener("install", e => {
